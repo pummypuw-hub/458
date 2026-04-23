@@ -1,0 +1,2147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #667eea;
+            background: -webkit-linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            -webkit-box-align: center;
+                -ms-flex-align: center;
+                    align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            -webkit-box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+                    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .game-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .game-status {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            -webkit-box-align: center;
+                -ms-flex-align: center;
+                    align-items: center;
+            gap: 10px;
+        }
+
+        .status-text {
+            font-weight: bold;
+        }
+
+        .current-player {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            -webkit-box-shadow: inset 2px 2px 5px rgba(255, 255, 255, 0.3),
+                        inset -2px -2px 5px rgba(0, 0, 0, 0.3);
+                    box-shadow: inset 2px 2px 5px rgba(255, 255, 255, 0.3),
+                        inset -2px -2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .current-player.black {
+            background: #000;
+        }
+
+        .current-player.white {
+            background: #fff;
+            border: 1px solid #ccc;
+        }
+
+        .board-container {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .board {
+            position: relative;
+            background: #DDB88C;
+            border-radius: 10px;
+            padding: 20px;
+            -webkit-box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.3);
+                    box-shadow: 5px 5px 20px rgba(0, 0, 0, 0.3);
+            width: 560px;
+            height: 560px;
+            max-width: 100%;
+        }
+
+        .board-grid {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .board-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .board-cells {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: -ms-grid;
+            display: grid;
+            -ms-grid-columns: (1fr)[15];
+            grid-template-columns: repeat(15, 1fr);
+            -ms-grid-rows: (1fr)[15];
+            grid-template-rows: repeat(15, 1fr);
+        }
+
+        .board-cells > *:nth-child(1) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(2) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(3) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(4) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(5) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(6) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(7) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(8) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(9) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(10) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(11) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(12) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(13) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(14) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(15) {
+            -ms-grid-row: 1;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(16) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(17) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(18) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(19) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(20) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(21) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(22) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(23) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(24) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(25) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(26) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(27) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(28) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(29) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(30) {
+            -ms-grid-row: 2;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(31) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(32) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(33) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(34) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(35) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(36) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(37) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(38) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(39) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(40) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(41) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(42) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(43) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(44) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(45) {
+            -ms-grid-row: 3;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(46) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(47) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(48) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(49) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(50) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(51) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(52) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(53) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(54) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(55) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(56) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(57) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(58) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(59) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(60) {
+            -ms-grid-row: 4;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(61) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(62) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(63) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(64) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(65) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(66) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(67) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(68) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(69) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(70) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(71) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(72) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(73) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(74) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(75) {
+            -ms-grid-row: 5;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(76) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(77) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(78) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(79) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(80) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(81) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(82) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(83) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(84) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(85) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(86) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(87) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(88) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(89) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(90) {
+            -ms-grid-row: 6;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(91) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(92) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(93) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(94) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(95) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(96) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(97) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(98) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(99) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(100) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(101) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(102) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(103) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(104) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(105) {
+            -ms-grid-row: 7;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(106) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(107) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(108) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(109) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(110) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(111) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(112) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(113) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(114) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(115) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(116) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(117) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(118) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(119) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(120) {
+            -ms-grid-row: 8;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(121) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(122) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(123) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(124) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(125) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(126) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(127) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(128) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(129) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(130) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(131) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(132) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(133) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(134) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(135) {
+            -ms-grid-row: 9;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(136) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(137) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(138) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(139) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(140) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(141) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(142) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(143) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(144) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(145) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(146) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(147) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(148) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(149) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(150) {
+            -ms-grid-row: 10;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(151) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(152) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(153) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(154) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(155) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(156) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(157) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(158) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(159) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(160) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(161) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(162) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(163) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(164) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(165) {
+            -ms-grid-row: 11;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(166) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(167) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(168) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(169) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(170) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(171) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(172) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(173) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(174) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(175) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(176) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(177) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(178) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(179) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(180) {
+            -ms-grid-row: 12;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(181) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(182) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(183) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(184) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(185) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(186) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(187) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(188) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(189) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(190) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(191) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(192) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(193) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(194) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(195) {
+            -ms-grid-row: 13;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(196) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(197) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(198) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(199) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(200) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(201) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(202) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(203) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(204) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(205) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(206) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(207) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(208) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(209) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(210) {
+            -ms-grid-row: 14;
+            -ms-grid-column: 15;
+        }
+
+        .board-cells > *:nth-child(211) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 1;
+        }
+
+        .board-cells > *:nth-child(212) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 2;
+        }
+
+        .board-cells > *:nth-child(213) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 3;
+        }
+
+        .board-cells > *:nth-child(214) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 4;
+        }
+
+        .board-cells > *:nth-child(215) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 5;
+        }
+
+        .board-cells > *:nth-child(216) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 6;
+        }
+
+        .board-cells > *:nth-child(217) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 7;
+        }
+
+        .board-cells > *:nth-child(218) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 8;
+        }
+
+        .board-cells > *:nth-child(219) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 9;
+        }
+
+        .board-cells > *:nth-child(220) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 10;
+        }
+
+        .board-cells > *:nth-child(221) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 11;
+        }
+
+        .board-cells > *:nth-child(222) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 12;
+        }
+
+        .board-cells > *:nth-child(223) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 13;
+        }
+
+        .board-cells > *:nth-child(224) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 14;
+        }
+
+        .board-cells > *:nth-child(225) {
+            -ms-grid-row: 15;
+            -ms-grid-column: 15;
+        }
+
+        .cell {
+            position: relative;
+            cursor: pointer;
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            -webkit-box-align: center;
+                -ms-flex-align: center;
+                    align-items: center;
+        }
+
+        .cell::before {
+            content: '';
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            -webkit-transition: background 0.2s ease;
+            -o-transition: background 0.2s ease;
+            transition: background 0.2s ease;
+        }
+
+        .cell:hover::before {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .cell.has-piece {
+            cursor: default;
+        }
+
+        .cell.has-piece::before {
+            background: transparent;
+        }
+
+        .piece {
+            position: absolute;
+            width: 85%;
+            height: 85%;
+            border-radius: 50%;
+            z-index: 10;
+            -webkit-animation: dropPiece 0.3s ease-out;
+                    animation: dropPiece 0.3s ease-out;
+        }
+
+        @-webkit-keyframes dropPiece {
+            0% {
+                -webkit-transform: scale(0) translateY(-20px);
+                        transform: scale(0) translateY(-20px);
+                opacity: 0;
+            }
+            50% {
+                -webkit-transform: scale(1.1) translateY(0);
+                        transform: scale(1.1) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                -webkit-transform: scale(1) translateY(0);
+                        transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes dropPiece {
+            0% {
+                -webkit-transform: scale(0) translateY(-20px);
+                        transform: scale(0) translateY(-20px);
+                opacity: 0;
+            }
+            50% {
+                -webkit-transform: scale(1.1) translateY(0);
+                        transform: scale(1.1) translateY(0);
+                opacity: 1;
+            }
+            100% {
+                -webkit-transform: scale(1) translateY(0);
+                        transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .piece.black {
+            background: #000;
+            background: -webkit-radial-gradient(circle at 30% 30%, #666, #000);
+            background: radial-gradient(circle at 30% 30%, #666, #000);
+            -webkit-box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.5),
+                        inset 2px 2px 5px rgba(255, 255, 255, 0.2),
+                        3px 3px 5px rgba(0, 0, 0, 0.3);
+                    box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.5),
+                        inset 2px 2px 5px rgba(255, 255, 255, 0.2),
+                        3px 3px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .piece.white {
+            background: #fff;
+            background: -webkit-radial-gradient(circle at 30% 30%, #fff, #ddd);
+            background: radial-gradient(circle at 30% 30%, #fff, #ddd);
+            -webkit-box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.1),
+                        inset 2px 2px 5px rgba(255, 255, 255, 0.8),
+                        3px 3px 5px rgba(0, 0, 0, 0.3);
+                    box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.1),
+                        inset 2px 2px 5px rgba(255, 255, 255, 0.8),
+                        3px 3px 5px rgba(0, 0, 0, 0.3);
+            border: 1px solid #ccc;
+        }
+
+        .piece.winning {
+            -webkit-animation: winningPulse 1s ease-in-out infinite;
+                    animation: winningPulse 1s ease-in-out infinite;
+            -webkit-box-shadow: 0 0 20px #FFD700,
+                        inset -2px -2px 5px rgba(0, 0, 0, 0.5),
+                        inset 2px 2px 5px rgba(255, 255, 255, 0.2);
+                    box-shadow: 0 0 20px #FFD700,
+                        inset -2px -2px 5px rgba(0, 0, 0, 0.5),
+                        inset 2px 2px 5px rgba(255, 255, 255, 0.2);
+        }
+
+        @-webkit-keyframes winningPulse {
+            0%, 100% {
+                -webkit-transform: scale(1);
+                        transform: scale(1);
+            }
+            50% {
+                -webkit-transform: scale(1.1);
+                        transform: scale(1.1);
+            }
+        }
+
+        @keyframes winningPulse {
+            0%, 100% {
+                -webkit-transform: scale(1);
+                        transform: scale(1);
+            }
+            50% {
+                -webkit-transform: scale(1.1);
+                        transform: scale(1.1);
+            }
+        }
+
+        .move-number {
+            position: absolute;
+            font-size: 0.6rem;
+            font-weight: bold;
+            z-index: 20;
+            pointer-events: none;
+            top: 50%;
+            left: 50%;
+            -webkit-transform: translate(-50%, -50%);
+                -ms-transform: translate(-50%, -50%);
+                    transform: translate(-50%, -50%);
+        }
+
+        .piece.black .move-number {
+            color: #fff;
+        }
+
+        .piece.white .move-number {
+            color: #000;
+        }
+
+        .game-controls {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            -webkit-transition: all 0.3s ease;
+            -o-transition: all 0.3s ease;
+            transition: all 0.3s ease;
+            -webkit-box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+                    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: #667eea;
+            background: -webkit-linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            -webkit-transform: translateY(-2px);
+                -ms-transform: translateY(-2px);
+                    transform: translateY(-2px);
+            -webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+                    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-primary:active {
+            -webkit-transform: translateY(0);
+                -ms-transform: translateY(0);
+                    transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+            -webkit-transform: translateY(-2px);
+                -ms-transform: translateY(-2px);
+                    transform: translateY(-2px);
+            -webkit-box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+                    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-secondary:active {
+            -webkit-transform: translateY(0);
+                -ms-transform: translateY(0);
+                    transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            -webkit-transform: none !important;
+                -ms-transform: none !important;
+                    transform: none !important;
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            -webkit-box-align: center;
+                -ms-flex-align: center;
+                    align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            -webkit-transition: all 0.3s ease;
+            -o-transition: all 0.3s ease;
+            transition: all 0.3s ease;
+        }
+
+        .modal.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+            -webkit-transform: scale(0.8);
+                -ms-transform: scale(0.8);
+                    transform: scale(0.8);
+            -webkit-transition: -webkit-transform 0.3s ease;
+            transition: -webkit-transform 0.3s ease;
+            -o-transition: transform 0.3s ease;
+            transition: transform 0.3s ease;
+            transition: transform 0.3s ease, -webkit-transform 0.3s ease;
+        }
+
+        .modal.show .modal-content {
+            -webkit-transform: scale(1);
+                -ms-transform: scale(1);
+                    transform: scale(1);
+        }
+
+        .modal-title {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .modal-message {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            color: #666;
+        }
+
+        .star-point {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: #8B4513;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        .legend {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-pack: center;
+                -ms-flex-pack: center;
+                    justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .legend-item {
+            display: -webkit-box;
+            display: -ms-flexbox;
+            display: flex;
+            -webkit-box-align: center;
+                -ms-flex-align: center;
+                    align-items: center;
+            gap: 8px;
+        }
+
+        .legend-piece {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            -webkit-box-shadow: inset 1px 1px 3px rgba(255, 255, 255, 0.3),
+                        inset -1px -1px 3px rgba(0, 0, 0, 0.3);
+                    box-shadow: inset 1px 1px 3px rgba(255, 255, 255, 0.3),
+                        inset -1px -1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .legend-piece.black {
+            background: #000;
+        }
+
+        .legend-piece.white {
+            background: #fff;
+            border: 1px solid #ccc;
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+
+            .game-title {
+                font-size: 2rem;
+            }
+
+            .game-status {
+                font-size: 1rem;
+                padding: 10px;
+            }
+
+            .game-controls {
+                -webkit-box-orient: vertical;
+                -webkit-box-direction: normal;
+                    -ms-flex-direction: column;
+                        flex-direction: column;
+                -webkit-box-align: center;
+                    -ms-flex-align: center;
+                        align-items: center;
+            }
+
+            .btn {
+                width: 100%;
+                max-width: 200px;
+            }
+
+            .board {
+                width: 100%;
+                height: auto;
+                padding-bottom: 100%;
+            }
+
+            .board-grid {
+                position: absolute;
+                top: 20px;
+                left: 20px;
+                right: 20px;
+                bottom: 20px;
+                width: auto;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="game-title">五子棋</h1>
+        
+        <div class="game-status">
+            <span class="status-text">当前玩家：</span>
+            <span class="current-player black" id="currentPlayer"></span>
+            <span class="status-text" id="playerText">黑方回合</span>
+        </div>
+
+        <div class="board-container">
+            <div class="board" id="board">
+                <div class="board-grid">
+                    <div class="board-lines" id="boardLines">
+                        <canvas id="boardCanvas"></canvas>
+                    </div>
+                    <div class="board-cells" id="boardCells"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-piece black"></div>
+                <span>黑方先行</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-piece white"></div>
+                <span>白方后行</span>
+            </div>
+        </div>
+
+        <div class="game-controls">
+            <button class="btn btn-primary" id="restartBtn">重新开始</button>
+            <button class="btn btn-secondary" id="undoBtn">悔棋</button>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2 class="modal-title" id="modalTitle">游戏结束</h2>
+            <p class="modal-message" id="modalMessage">黑方获胜！</p>
+            <button class="btn btn-primary" id="playAgainBtn">再来一局</button>
+        </div>
+    </div>
+
+    <script>
+        // 游戏配置
+        var BOARD_SIZE = 15;
+        var EMPTY = 0;
+        var BLACK = 1;
+        var WHITE = 2;
+
+        // 游戏状态
+        var board = [];
+        var currentPlayer = BLACK;
+        var moveHistory = [];
+        var gameOver = false;
+        var winningCells = [];
+
+        // DOM 元素
+        var boardCells = document.getElementById('boardCells');
+        var boardLines = document.getElementById('boardLines');
+        var boardCanvas = document.getElementById('boardCanvas');
+        var currentPlayerIndicator = document.getElementById('currentPlayer');
+        var playerText = document.getElementById('playerText');
+        var restartBtn = document.getElementById('restartBtn');
+        var undoBtn = document.getElementById('undoBtn');
+        var resultModal = document.getElementById('resultModal');
+        var modalTitle = document.getElementById('modalTitle');
+        var modalMessage = document.getElementById('modalMessage');
+        var playAgainBtn = document.getElementById('playAgainBtn');
+
+        // 音频上下文（用于落子声音）
+        var audioContext = null;
+
+        // 初始化游戏
+        function initGame() {
+            // 初始化棋盘数据
+            board = [];
+            for (var i = 0; i < BOARD_SIZE; i++) {
+                board[i] = [];
+                for (var j = 0; j < BOARD_SIZE; j++) {
+                    board[i][j] = EMPTY;
+                }
+            }
+            
+            currentPlayer = BLACK;
+            moveHistory = [];
+            gameOver = false;
+            winningCells = [];
+
+            // 渲染棋盘
+            renderBoard();
+            renderBoardLines();
+            renderStarPoints();
+            updatePlayerStatus();
+            updateButtons();
+        }
+
+        // 渲染棋盘格子
+        function renderBoard() {
+            boardCells.innerHTML = '';
+            
+            for (var row = 0; row < BOARD_SIZE; row++) {
+                for (var col = 0; col < BOARD_SIZE; col++) {
+                    var cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.setAttribute('data-row', row);
+                    cell.setAttribute('data-col', col);
+                    
+                    // 使用闭包来保存 row 和 col 的值
+                    (function(r, c) {
+                        cell.addEventListener('click', function() {
+                            handleCellClick(r, c);
+                        });
+                    })(row, col);
+                    
+                    boardCells.appendChild(cell);
+                }
+            }
+        }
+
+        // 使用 Canvas 渲染棋盘线条（更兼容）
+        function renderBoardLines() {
+            var canvas = boardCanvas;
+            var ctx = canvas.getContext('2d');
+            
+            // 设置画布大小
+            canvas.width = boardLines.offsetWidth;
+            canvas.height = boardLines.offsetHeight;
+            
+            // 清空画布
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // 设置线条样式
+            ctx.strokeStyle = '#8B4513';
+            ctx.lineWidth = 1;
+            
+            // 计算单元格大小
+            var cellWidth = canvas.width / (BOARD_SIZE - 1);
+            var cellHeight = canvas.height / (BOARD_SIZE - 1);
+            
+            // 绘制横线
+            for (var i = 0; i < BOARD_SIZE; i++) {
+                ctx.beginPath();
+                ctx.moveTo(0, i * cellHeight);
+                ctx.lineTo(canvas.width, i * cellHeight);
+                ctx.stroke();
+            }
+            
+            // 绘制竖线
+            for (var j = 0; j < BOARD_SIZE; j++) {
+                ctx.beginPath();
+                ctx.moveTo(j * cellWidth, 0);
+                ctx.lineTo(j * cellWidth, canvas.height);
+                ctx.stroke();
+            }
+        }
+
+        // 渲染星位点（天元和边星）
+        function renderStarPoints() {
+            var boardContainer = document.querySelector('.board-grid');
+            var existingStars = boardContainer.querySelectorAll('.star-point');
+            for (var k = 0; k < existingStars.length; k++) {
+                existingStars[k].parentNode.removeChild(existingStars[k]);
+            }
+
+            // 星位点位置（15x15棋盘）
+            var starPositions = [
+                [3, 3], [3, 7], [3, 11],
+                [7, 3], [7, 7], [7, 11],
+                [11, 3], [11, 7], [11, 11]
+            ];
+
+            for (var m = 0; m < starPositions.length; m++) {
+                var pos = starPositions[m];
+                var row = pos[0];
+                var col = pos[1];
+                
+                var star = document.createElement('div');
+                star.className = 'star-point';
+                // 计算百分比位置
+                var left = (col / (BOARD_SIZE - 1)) * 100;
+                var top = (row / (BOARD_SIZE - 1)) * 100;
+                star.style.left = 'calc(' + left + '% - 3px)';
+                star.style.top = 'calc(' + top + '% - 3px)';
+                boardContainer.appendChild(star);
+            }
+        }
+
+        // 处理格子点击
+        function handleCellClick(row, col) {
+            if (gameOver || board[row][col] !== EMPTY) {
+                return;
+            }
+
+            // 落子
+            placePiece(row, col);
+        }
+
+        // 落子
+        function placePiece(row, col) {
+            // 更新棋盘数据
+            board[row][col] = currentPlayer;
+            moveHistory.push({ row: row, col: col, player: currentPlayer });
+
+            // 播放落子声音
+            playMoveSound();
+
+            // 更新 UI
+            renderPieces();
+            updatePlayerStatus();
+            updateButtons();
+
+            // 检查胜负
+            if (checkWin(row, col)) {
+                gameOver = true;
+                highlightWinningPieces();
+                showResult(currentPlayer === BLACK ? '黑方获胜！' : '白方获胜！');
+                return;
+            }
+
+            // 检查平局
+            if (checkDraw()) {
+                gameOver = true;
+                showResult('平局！棋盘已满，无人获胜。');
+                return;
+            }
+
+            // 切换玩家
+            currentPlayer = currentPlayer === BLACK ? WHITE : BLACK;
+            updatePlayerStatus();
+        }
+
+        // 渲染所有棋子
+        function renderPieces() {
+            var cells = boardCells.querySelectorAll('.cell');
+            
+            for (var i = 0; i < cells.length; i++) {
+                var cell = cells[i];
+                var row = parseInt(cell.getAttribute('data-row'));
+                var col = parseInt(cell.getAttribute('data-col'));
+                var piece = cell.querySelector('.piece');
+                
+                if (board[row][col] !== EMPTY) {
+                    cell.classList.add('has-piece');
+                    
+                    if (!piece) {
+                        // 创建新棋子
+                        var newPiece = document.createElement('div');
+                        newPiece.className = 'piece ' + (board[row][col] === BLACK ? 'black' : 'white');
+                        
+                        // 添加落子顺序数字
+                        var moveNumber = document.createElement('span');
+                        moveNumber.className = 'move-number';
+                        
+                        // 查找落子顺序
+                        for (var j = 0; j < moveHistory.length; j++) {
+                            if (moveHistory[j].row === row && moveHistory[j].col === col) {
+                                moveNumber.textContent = j + 1;
+                                break;
+                            }
+                        }
+                        
+                        newPiece.appendChild(moveNumber);
+                        cell.appendChild(newPiece);
+                    }
+                } else {
+                    cell.classList.remove('has-piece');
+                    if (piece) {
+                        piece.parentNode.removeChild(piece);
+                    }
+                }
+            }
+        }
+
+        // 检查胜负
+        function checkWin(row, col) {
+            var directions = [
+                [0, 1],   // 水平
+                [1, 0],   // 垂直
+                [1, 1],   // 右下斜
+                [1, -1]   // 左下斜
+            ];
+
+            for (var d = 0; d < directions.length; d++) {
+                var dx = directions[d][0];
+                var dy = directions[d][1];
+                var cells = [[row, col]];
+                
+                // 向一个方向检查
+                var count = 1;
+                for (var i = 1; i < 5; i++) {
+                    var newRow = row + dx * i;
+                    var newCol = col + dy * i;
+                    if (isValidPosition(newRow, newCol) && board[newRow][newCol] === currentPlayer) {
+                        count++;
+                        cells.push([newRow, newCol]);
+                    } else {
+                        break;
+                    }
+                }
+
+                // 向相反方向检查
+                for (var j = 1; j < 5; j++) {
+                    var newRow2 = row - dx * j;
+                    var newCol2 = col - dy * j;
+                    if (isValidPosition(newRow2, newCol2) && board[newRow2][newCol2] === currentPlayer) {
+                        count++;
+                        cells.push([newRow2, newCol2]);
+                    } else {
+                        break;
+                    }
+                }
+
+                if (count >= 5) {
+                    winningCells = cells;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // 检查平局
+        function checkDraw() {
+            for (var row = 0; row < BOARD_SIZE; row++) {
+                for (var col = 0; col < BOARD_SIZE; col++) {
+                    if (board[row][col] === EMPTY) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        // 高亮获胜棋子
+        function highlightWinningPieces() {
+            var cells = boardCells.querySelectorAll('.cell');
+            
+            for (var i = 0; i < cells.length; i++) {
+                var cell = cells[i];
+                var row = parseInt(cell.getAttribute('data-row'));
+                var col = parseInt(cell.getAttribute('data-col'));
+                var piece = cell.querySelector('.piece');
+                
+                if (piece) {
+                    var isWinning = false;
+                    for (var j = 0; j < winningCells.length; j++) {
+                        if (winningCells[j][0] === row && winningCells[j][1] === col) {
+                            isWinning = true;
+                            break;
+                        }
+                    }
+                    
+                    if (isWinning) {
+                        piece.classList.add('winning');
+                    }
+                }
+            }
+        }
+
+        // 检查位置是否有效
+        function isValidPosition(row, col) {
+            return row >= 0 && row < BOARD_SIZE && col >= 0 && col < BOARD_SIZE;
+        }
+
+        // 更新玩家状态显示
+        function updatePlayerStatus() {
+            currentPlayerIndicator.className = 'current-player ' + (currentPlayer === BLACK ? 'black' : 'white');
+            playerText.textContent = currentPlayer === BLACK ? '黑方回合' : '白方回合';
+        }
+
+        // 更新按钮状态
+        function updateButtons() {
+            undoBtn.disabled = moveHistory.length === 0 || gameOver;
+        }
+
+        // 悔棋
+        function undoMove() {
+            if (moveHistory.length === 0 || gameOver) {
+                return;
+            }
+
+            // 移除最后一步
+            var lastMove = moveHistory.pop();
+            board[lastMove.row][lastMove.col] = EMPTY;
+
+            // 恢复上一个玩家
+            currentPlayer = lastMove.player;
+
+            // 更新 UI
+            renderPieces();
+            updatePlayerStatus();
+            updateButtons();
+        }
+
+        // 显示结果弹窗
+        function showResult(message) {
+            modalTitle.textContent = '游戏结束';
+            modalMessage.textContent = message;
+            resultModal.classList.add('show');
+        }
+
+        // 隐藏结果弹窗
+        function hideResult() {
+            resultModal.classList.remove('show');
+        }
+
+        // 播放落子声音
+        function playMoveSound() {
+            try {
+                if (!audioContext) {
+                    audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                }
+
+                var oscillator = audioContext.createOscillator();
+                var gainNode = audioContext.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+
+                // 设置声音参数
+                oscillator.frequency.setValueAtTime(800, audioContext.currentTime);
+                oscillator.type = 'sine';
+
+                // 音量包络
+                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                if (gainNode.gain.exponentialRampToValueAtTime) {
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.1);
+                } else {
+                    gainNode.gain.setValueAtTime(0.01, audioContext.currentTime + 0.1);
+                }
+
+                // 播放声音
+                oscillator.start(audioContext.currentTime);
+                oscillator.stop(audioContext.currentTime + 0.1);
+            } catch (e) {
+                // 忽略音频错误
+            }
+        }
+
+        // 事件监听器
+        restartBtn.addEventListener('click', function() {
+            hideResult();
+            initGame();
+        });
+
+        undoBtn.addEventListener('click', undoMove);
+
+        playAgainBtn.addEventListener('click', function() {
+            hideResult();
+            initGame();
+        });
+
+        // 点击弹窗外部关闭
+        resultModal.addEventListener('click', function(e) {
+            if (e.target === resultModal) {
+                hideResult();
+            }
+        });
+
+        // 窗口大小改变时重新渲染棋盘线条
+        window.addEventListener('resize', function() {
+            renderBoardLines();
+        });
+
+        // 初始化游戏
+        // 确保 DOM 完全加载后再初始化
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initGame);
+        } else {
+            initGame();
+        }
+    </script>
+</body>
+</html>
